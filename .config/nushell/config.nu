@@ -39,6 +39,10 @@ $env.config = {
         always_trash: false
     }
 
+    datetime_format: {
+      table: "%Y-%m-%d %H:%M"
+    }
+
     table: {
         mode: rounded
         index_mode: always
