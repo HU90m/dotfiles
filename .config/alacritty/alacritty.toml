@@ -7,7 +7,7 @@ live_config_reload = true
 shell = "nu"
 
 [font]
-size = 10
+size = 9
 
 [font.glyph_offset]
 x = 0
@@ -45,3 +45,8 @@ duration = 0
 
 [colors]
 draw_bold_text_with_bright_colors = false
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001B\r"
