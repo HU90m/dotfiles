@@ -233,16 +233,7 @@ if use_plugins then
             name = 'catppuccin',
         },
         {
-            'shaunsingh/nord.nvim',
-        },
-        {
             'miikanissi/modus-themes.nvim',
-        },
-        {
-            'jeffkreeftmeijer/vim-dim',
-        },
-        {
-            'RRethy/base16-nvim',
         },
         {
             'neovim/nvim-lspconfig',
@@ -269,14 +260,6 @@ if use_plugins then
     lazy.setup(plugins, opts)
 
     -- LSP Setup
-    vim.lsp.config("rust_analyzer", {
-      settings = {
-        diagnostics = {
-          disable = { "inactive-code" },
-        }
-      }
-    })
-    vim.lsp.enable('rust_analyzer') -- rust
     vim.lsp.enable('dotls') -- graphviz dot
     vim.lsp.enable('clangd') -- c/cpp/objc
     vim.lsp.enable('nixd') -- Nix
@@ -289,8 +272,19 @@ if use_plugins then
       },
     })
     vim.lsp.enable('tinymist') -- typst
+
+    vim.lsp.config("rust_analyzer", {
+      cmd = { "lspmux", "client", "--server-path", "rust-analyzer" },
+      settings = {
+        diagnostics = {
+          disable = { "inactive-code" },
+        }
+      }
+    })
+    vim.lsp.enable('rust_analyzer') -- rust
+
     vim.lsp.config("slang-server", {
-      cmd = { "slang-server" },
+      cmd = { "lspmux", "client", "--server-path", "slang-server" },
       root_markers = { ".git", ".slang" },
       filetypes = {
         "systemverilog",
@@ -298,6 +292,7 @@ if use_plugins then
       },
     })
     vim.lsp.enable("slang-server")
+
     vim.lsp.config("vine", {
       cmd = { "vine", "lsp", "main.vi" },
       root_markers = { ".git" },
@@ -340,73 +335,8 @@ if use_plugins then
         end,
     })
 
-    -- Colour Schemes
-    require('kanagawa').setup({
-        compile = false, -- enable compiling the colorscheme
-        undercurl = true, -- enable undercurls
-        commentStyle = { italic = true },
-        functionStyle = {},
-        keywordStyle = { italic = true },
-        statementStyle = { bold = true },
-        typeStyle = {},
-        transparent = false, -- do not set background color
-        dimInactive = false, -- dim inactive window `:h hl-NormalNC`
-        terminalColors = true, -- define vim.g.terminal_color_{0,17}
-        theme = 'wave', -- Load "wave" theme when 'background' option is not set
-        background = { -- map the value of 'background' option to a theme
-            dark = 'wave',
-            light = 'lotus',
-        },
-    })
-
-    -- Posh Colorscheme Commands
-
-    function starts_with(str, pattern)
-        return string.sub(str, 1, #pattern) == pattern
-    end
-
-    colorschemes = {
-        'gruvbox',
-        'kanagawa',
-        'catppuccin',
-        'nord',
-        'modus',
-    }
-    vim.api.nvim_create_user_command('ToggleColorscheme', function()
-        local new_colorscheme_idx = 1
-        for i, colorscheme in ipairs(colorschemes) do
-            if starts_with(vim.g.colors_name, colorscheme) then
-                new_colorscheme_idx = i + 1
-            end
-        end
-        if new_colorscheme_idx > #colorschemes then
-            new_colorscheme_idx = 1
-        end
-        vim.cmd.colorscheme(colorschemes[new_colorscheme_idx])
-    end, { nargs = 0 })
-
     vim.opt.termguicolors = true
-    vim.cmd.colorscheme(colorschemes[1])
-
-    -- Base16 Colorscheme Commands
-    colorschemes_base16 = vim.fn.getcompletion('base16-', 'color')
-    prev_colorschemes_base16 = {}
-
-    vim.api.nvim_create_user_command('RandomBase16Colorscheme', function()
-        vim.opt.termguicolors = true
-        local next = colorschemes_base16[math.random(table.getn(colorschemes))]
-        table.insert(prev_colorschemes_base16, vim.g.colors_name)
-        vim.print(next)
-        vim.cmd.colorscheme(next)
-    end, { nargs = 0 })
-
-    vim.api.nvim_create_user_command('PreviousBase16Colorscheme', function()
-        local prev = table.remove(prev_colorschemes_base16)
-        vim.print(prev)
-        if prev then
-            vim.cmd.colorscheme(prev)
-        end
-    end, { nargs = 0 })
+    vim.cmd.colorscheme('gruvbox')
 end
 
 -- Set up leaders
@@ -453,8 +383,6 @@ if use_plugins then
     vim.keymap.set('n', '<leader>fg', telescope.extensions.live_grep_args.live_grep_args, {})
     vim.keymap.set('n', '<leader>fb', tele_builtin.buffers, {})
     vim.keymap.set('n', '<leader>fr', tele_builtin.resume, {})
-
-    vim.keymap.set('n', '<Leader>c', ':ToggleColorscheme<CR>', { silent = true })
 
     -- Disable folding in the telescope picker
     vim.api.nvim_create_autocmd('FileType', {
