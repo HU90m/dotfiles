@@ -8,9 +8,15 @@
   glib,
   gtk2,
   libxcrypt-legacy,
+  libx11,
+  libxext,
+  libxft,
+  libxi,
+  libxrender,
+  libxtst,
   ncurses5,
   stdenv,
-  xorg,
+  util-linux,
   zlib,
 }: let
   version = "2023.2";
@@ -29,19 +35,21 @@
         (ncurses5-fhs.override {unicodeSupport = false;})
 
         bash
-        coreutils
+        # Vivado's loader puts its bundled GMP 5 on LD_LIBRARY_PATH before calling coreutils
+        (lib.hiPrio (coreutils.override {gmpSupport = false;}))
         fontconfig
         freetype
         glib
         gtk2
         libxcrypt-legacy
         stdenv.cc.cc
-        xorg.libXext
-        xorg.libX11
-        xorg.libXrender
-        xorg.libXtst
-        xorg.libXi
-        xorg.libXft
+        util-linux
+        libxext
+        libx11
+        libxrender
+        libxtst
+        libxi
+        libxft
         zlib
       ];
 
@@ -60,5 +68,5 @@
 in
   pkgs.symlinkJoin {
     name = "vivado";
-    paths = [(env "vivado") (env "updatemem") (env "xsdb")];
+    paths = map env ["vivado" "updatemem" "xsdb" "xsc" "xvlog" "xelab" "xsim"];
   }
