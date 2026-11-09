@@ -135,6 +135,16 @@
     configDir = "/home/hugom/.config/syncthing";
   };
 
+  # Share language server instances between editors (config in ~/.config/lspmux)
+  systemd.user.services.lspmux = {
+    description = "Language server multiplexer server";
+    wantedBy = ["default.target"];
+    serviceConfig = {
+      ExecStart = "${pkgs.lspmux}/bin/lspmux server";
+      Restart = "on-failure";
+    };
+  };
+
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
 

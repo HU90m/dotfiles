@@ -1,0 +1,13 @@
+instance_timeout = 300
+
+gc_interval = 10
+
+listen = ["127.0.0.1", 27631]
+#listen = "/var/run/lspmux/lspmux.sock"
+
+connect = ["127.0.0.1", 27631]
+#connect = "/var/run/lspmux/lspmux.sock"
+
+# use the client's PATH to find and run language servers, the server's own PATH
+# under systemd doesn't include the user profile or dev shells
+pass_environment = ["PATH"]
