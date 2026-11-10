@@ -191,6 +191,12 @@ vim.filetype.add({ extension = { f = 'flist' } })
 vim.filetype.add({ extension = { S = 'asm' } })
 vim.filetype.add({ extension = { djot = 'djot' } })
 vim.filetype.add({ extension = { vi = 'vine', iv = 'ivy' } })
+vim.filetype.add({
+  filename = {
+    ["todo.txt"] = "todotxt",
+    ["done.txt"] = "todotxt",
+  },
+})
 
 vim.g.rust_recommended_style = false
 
@@ -237,6 +243,40 @@ if use_plugins then
         },
         {
             'neovim/nvim-lspconfig',
+        },
+        {
+            'phrmendes/todotxt.nvim',
+            dependencies = {
+              "nvim-treesitter/nvim-treesitter"
+            },
+            opts = {
+              todotxt = "/home/hugom/r/bb/tasks/todo.txt",
+              donetxt = "/home/hugom/r/bb/tasks/done.txt",
+              max_priority = "D",
+              ghost_text = {
+                enable = false,
+                mappings = {
+                  ["(A)"] = "today",
+                  ["(B)"] = "tomorrow",
+                  ["(C)"] = "this week",
+                  ["(D)"] = "this month",
+                },
+              },
+              -- Add this hook to prevent the E565 textlock clash
+              on_attach = function(client, bufnr)
+                client.server_capabilities.completionProvider = false
+              end,
+            },
+        },
+        {
+          'Julian/lean.nvim',
+          event = { 'BufReadPre *.lean', 'BufNewFile *.lean' },
+          dependencies = {
+            'nvim-telescope/telescope.nvim',
+          },
+          init = function()
+            vim.g.lean_config = { mappings = true }
+          end,
         },
         {
           "hudson-trading/slang-server.nvim",
@@ -308,7 +348,7 @@ if use_plugins then
     require('nvim-treesitter').install({
         'vimdoc',
         'rust',
-        'systemverilog', -- replaces the old `verilog` parser; covers both
+        'systemverilog',
         'c',
         'cpp',
         'python',
@@ -317,7 +357,13 @@ if use_plugins then
         'markdown_inline',
     })
 
-    vim.treesitter.language.register('systemverilog', 'verilog')
+    vim.api.nvim_create_autocmd("FileType", {
+      pattern = "todotxt",
+      callback = function(args)
+        pcall(vim.treesitter.start, args.buf)
+      end,
+      desc = "Native Treesitter attach for todotxt",
+    })
 
     vim.api.nvim_create_autocmd('FileType', {
         pattern = {
@@ -403,7 +449,10 @@ if use_plugins then
             local opts = { buffer = ev.buf }
             vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, opts)
             vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
-            vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
+            -- lean.nvim maps K to its own interactive hover in Lean buffers.
+            if vim.bo[ev.buf].filetype ~= 'lean' then
+                vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
+            end
             vim.keymap.set('n', 'gi', vim.lsp.buf.implementation, opts)
             vim.keymap.set('n', '<C-k>', vim.lsp.buf.signature_help, opts)
             vim.keymap.set('n', '<Leader>wa', vim.lsp.buf.add_workspace_folder, opts)
@@ -413,7 +462,7 @@ if use_plugins then
             end, opts)
             vim.keymap.set('n', '<Leader>D', vim.lsp.buf.type_definition, opts)
             vim.keymap.set('n', '<Leader>rn', vim.lsp.buf.rename, opts)
-            vim.keymap.set({ 'n', 'v' }, '<Leader>ca', vim.lsp.buf.code_action, opts)
+            vim.keymap.set({ 'n', 'v' }, '<Leader>c', vim.lsp.buf.code_action, opts)
             vim.keymap.set('n', 'gr', vim.lsp.buf.references, opts)
             vim.keymap.set('n', '<Leader>fmt', function()
                 vim.lsp.buf.format({ async = true })
