@@ -191,12 +191,6 @@ vim.filetype.add({ extension = { f = 'flist' } })
 vim.filetype.add({ extension = { S = 'asm' } })
 vim.filetype.add({ extension = { djot = 'djot' } })
 vim.filetype.add({ extension = { vi = 'vine', iv = 'ivy' } })
-vim.filetype.add({
-  filename = {
-    ["todo.txt"] = "todotxt",
-    ["done.txt"] = "todotxt",
-  },
-})
 
 vim.g.rust_recommended_style = false
 
@@ -243,30 +237,6 @@ if use_plugins then
         },
         {
             'neovim/nvim-lspconfig',
-        },
-        {
-            'phrmendes/todotxt.nvim',
-            dependencies = {
-              "nvim-treesitter/nvim-treesitter"
-            },
-            opts = {
-              todotxt = "/home/hugom/r/bb/tasks/todo.txt",
-              donetxt = "/home/hugom/r/bb/tasks/done.txt",
-              max_priority = "D",
-              ghost_text = {
-                enable = false,
-                mappings = {
-                  ["(A)"] = "today",
-                  ["(B)"] = "tomorrow",
-                  ["(C)"] = "this week",
-                  ["(D)"] = "this month",
-                },
-              },
-              -- Add this hook to prevent the E565 textlock clash
-              on_attach = function(client, bufnr)
-                client.server_capabilities.completionProvider = false
-              end,
-            },
         },
         {
           'Julian/lean.nvim',
@@ -355,14 +325,6 @@ if use_plugins then
         'lua',
         'markdown',
         'markdown_inline',
-    })
-
-    vim.api.nvim_create_autocmd("FileType", {
-      pattern = "todotxt",
-      callback = function(args)
-        pcall(vim.treesitter.start, args.buf)
-      end,
-      desc = "Native Treesitter attach for todotxt",
     })
 
     vim.api.nvim_create_autocmd('FileType', {
