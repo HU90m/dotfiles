@@ -8,12 +8,6 @@
     trusted-users = ["root" "@wheel"];
     experimental-features = ["nix-command" "flakes"];
     accept-flake-config = true;
-    substituters = [
-      "https://nix-community.cachix.org"
-    ];
-    trusted-public-keys = [
-      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-    ];
   };
 
   nix.registry.self.flake = self;
@@ -28,6 +22,15 @@
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+
+  # Enable User-mode emulation
+  boot.binfmt = {
+    emulatedSystems = [
+      "aarch64-linux"
+      "riscv64-linux"
+    ];
+    registrations.aarch64-linux.fixBinary = true;
+  };
 
   # Enable networking
   networking.networkmanager.enable = true;

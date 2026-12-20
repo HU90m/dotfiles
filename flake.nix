@@ -2,7 +2,7 @@
   description = "HU90m's Personal Packages, Shells and Machines";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
   };
@@ -51,9 +51,10 @@
       pkgsUnstable = import nixpkgs-unstable { inherit system; };
       vivado = pkgs.callPackage ./env/vivado.nix {};
       gubbins = pkgs.callPackage ./gubbins.nix {};
+      slang-server = pkgs.callPackage ./pkgs/slang-server.nix {};
     in {
       packages = {
-        inherit vivado gubbins;
+        inherit vivado gubbins slang-server;
       };
       devShells = {
         circt = pkgs.mkShell {

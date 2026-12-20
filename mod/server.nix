@@ -33,7 +33,9 @@
   environment.systemPackages = with pkgs; [
     neovim
     neovim-remote
+    nushell
     git
+    jj
     gnupg
     rsync
     ripgrep
