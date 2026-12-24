@@ -124,8 +124,8 @@
     packages = with pkgs; [
       firefox
       tor-browser
+      zathura
       alacritty
-      foot
       pass
       wl-clipboard
     ];
@@ -162,21 +162,30 @@
   environment.systemPackages = with pkgs; [
     neovim
     neovim-remote
+    lspmux
     nushell
     clang
     clang-tools
     python3
     git
+    jujutsu
     ripgrep
     file
     fd
     btop
+    unzip
+    difftastic
+    abduco
 
     # Useful utilities when not running a full desktop environment
     fuzzel
     swaylock
+    swaybg
+    kanshi
     playerctl
+    brightnessctl
     bluetui
+    pulsemixer
   ];
 
   fonts.packages = with pkgs; [
