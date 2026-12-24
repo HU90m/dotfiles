@@ -69,16 +69,6 @@ $env.config = {
         use_ls_colors: true
     }
 
-    keybindings: [
-        {
-            name: ctrl_f_accept_hint
-            modifier: control
-            keycode: char_f
-            mode: [emacs, vi_normal, vi_insert]
-            event: { send: HistoryHintComplete }
-        }
-    ]
-
     cursor_shape: {
         emacs: line # block, underscore, line, blink_block, blink_underscore, blink_line, inherit to skip setting cursor shape (line is the default)
         vi_insert: block # block, underscore, line, blink_block, blink_underscore, blink_line, inherit to skip setting cursor shape (block is the default)
@@ -93,6 +83,16 @@ $env.config = {
     use_kitty_protocol: false
     highlight_resolved_externals: false # true enables highlighting of external commands in the repl resolved by which.
 }
+
+$env.config.keybindings ++= [
+    {
+        name: ctrl_f_accept_hint
+        modifier: control
+        keycode: char_f
+        mode: [emacs, vi_normal, vi_insert]
+        event: { send: HistoryHintComplete }
+    }
+]
 
 def battery-capacity [] {
   return (open /sys/class/power_supply/BAT0/capacity | into int)
@@ -187,7 +187,7 @@ alias dp = dirs prev
 alias ddrop = dirs drop
 
 # Useful functions:
-def randint [num] {
+def randint [num: int]: nothing -> nothing {
   random int |
     $in bit-and ((1 bit-shl $num) - 1) |
     format number |
